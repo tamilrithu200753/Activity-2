@@ -1,0 +1,38 @@
+from collections import Counter
+
+def minWindow(s, t):
+    if not s or not t:
+        return ""
+    
+    t_count = Counter(t)          # character count of t
+    window_count = {}
+    
+    have, need = 0, len(t_count)  # how many characters meet requirement
+    res = [float('inf'), 0, 0]    # length, left, right
+    left = 0
+    
+    for right, char in enumerate(s):
+        window_count[char] = window_count.get(char, 0) + 1
+        
+        if char in t_count and window_count[char] == t_count[char]:
+            have += 1
+        
+        # Try to shrink the window from the left
+        while have == need:
+            if (right - left + 1) < res[0]:
+                res = [right - left + 1, left, right]
+            
+            # remove left character
+            window_count[s[left]] -= 1
+            if s[left] in t_count and window_count[s[left]] < t_count[s[left]]:
+                have -= 1
+            left += 1
+    
+    length, l, r = res
+    return "" if length == float('inf') else s[l:r+1]
+
+
+# Example
+s = "ADOBECODEBANC"
+t = "ABC"
+print(minWindow(s, t))  # Output: "BANC"
